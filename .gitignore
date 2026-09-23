@@ -1,17 +1,39 @@
-*.iml
-.gradle
-/local.properties
-/.idea/caches
-/.idea/libraries
-/.idea/modules.xml
-/.idea/workspace.xml
-/.idea/navEditor.xml
-/.idea/assetWizardSettings.xml
-.DS_Store
-/build
-/captures
-.externalNativeBuild
-.cxx
-local.properties
+# Construcción y artefactos de Gradle
+.gradle/
+build/
+app/build/
+**/build/
 
+# Configuración local del SDK y claves privadas de entorno
+local.properties
+.signing/
+
+# Configuración del IDE Android Studio / JetBrains
 .idea/
+*.iml
+.idea/caches/
+.idea/libraries/
+.idea/modules.xml
+.idea/workspace.xml
+.idea/navEditor.xml
+.idea/assetWizardSettings.xml
+
+# Salidas de compilación y empaquetado binario
+*.apk
+*.ap_
+*.aab
+*.dex
+*.class
+
+# Entorno NDK / C++
+.externalNativeBuild/
+.cxx/
+
+# Herramientas del sistema operativo y capturas
+.DS_Store
+Thumbs.db
+/captures/
+
+# Logs y reportes
+*.log
+lint/

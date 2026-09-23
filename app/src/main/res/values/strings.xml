@@ -1,3 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">TitanTrack App</string>
+    <!-- Identidad Corporativa -->
+    <string name="app_name">TitanTrack</string>
+
+    <!-- Pantalla de Login -->
+    <string name="title_login">Iniciar Sesión</string>
+    <string name="hint_email">Correo electrónico</string>
+    <string name="hint_password">Contraseña</string>
+    <string name="btn_login">Entrar</string>
+    <string name="link_register">¿No tienes cuenta? Regístrate</string>
+    <string name="link_forgot_password">¿Olvidaste tu contraseña?</string>
+
+    <!-- Pantalla de Registro -->
+    <string name="title_register">Crear Cuenta</string>
+    <string name="hint_name">Nombre completo</string>
+    <string name="hint_repeat_password">Confirmar contraseña</string>
+    <string name="btn_register">Registrarse</string>
+    <string name="link_back_to_login">Volver al inicio de sesión</string>
+
+    <!-- Pantalla de Recuperación -->
+    <string name="title_recovery">Recuperar Contraseña</string>
+    <string name="desc_recovery">Introduce tu correo para recibir las instrucciones de restablecimiento</string>
+    <string name="btn_send_instructions">Enviar Instrucciones</string>
 </resources>

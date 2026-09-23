@@ -1,9 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
 <resources xmlns:tools="http://schemas.android.com/tools">
-    <!-- Base application theme. -->
-    <style name="Base.Theme.TitanTrackApp" parent="Theme.Material3.DayNight.NoActionBar">
-        <!-- Customize your light theme here. -->
-        <!-- <item name="colorPrimary">@color/my_light_primary</item> -->
+    <style name="Theme.TitanTrackApp" parent="Theme.MaterialComponents.DayNight.NoActionBar">
+        <item name="colorPrimary">@color/neon_pink</item>
+        <item name="colorPrimaryVariant">@color/bg_arcade_dark</item>
+        <item name="colorOnPrimary">@color/text_primary</item>
+
+        <item name="colorSecondary">@color/neon_cyan</item>
+        <item name="colorOnSecondary">@color/bg_arcade_dark</item>
+
+        <item name="android:windowBackground">@color/bg_arcade_dark</item>
+        <item name="android:statusBarColor">@color/bg_arcade_dark</item>
     </style>
 
-    <style name="Theme.TitanTrackApp" parent="Base.Theme.TitanTrackApp" />
+    <!-- Estilo de Títulos TitanTrack -->
+    <style name="Widget.Titan.Title" parent="Widget.MaterialComponents.TextView">
+        <item name="android:textColor">@color/neon_yellow</item>
+        <item name="android:textSize">26sp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:textAllCaps">true</item>
+        <item name="android:letterSpacing">0.05</item>
+    </style>
+
+    <!-- Estilo de Campos de Texto -->
+    <style name="Widget.Titan.TextInputLayout" parent="Widget.MaterialComponents.TextInputLayout.OutlinedBox">
+        <item name="boxStrokeColor">@color/neon_cyan</item>
+        <item name="boxStrokeWidth">2dp</item>
+        <item name="hintTextColor">@color/neon_cyan</item>
+        <item name="android:textColorHint">@color/text_hint</item>
+        <item name="boxCornerRadiusTopStart">4dp</item>
+        <item name="boxCornerRadiusTopEnd">4dp</item>
+        <item name="boxCornerRadiusBottomStart">4dp</item>
+        <item name="boxCornerRadiusBottomEnd">4dp</item>
+        <item name="boxBackgroundColor">@color/bg_surface</item>
+    </style>
+
+    <!-- Estilo de Botones -->
+    <style name="Widget.Titan.Button" parent="Widget.MaterialComponents.Button">
+        <item name="backgroundTint">@color/neon_pink</item>
+        <item name="android:textColor">@color/text_primary</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:textSize">16sp</item>
+        <item name="strokeColor">@color/neon_yellow</item>
+        <item name="strokeWidth">1dp</item>
+        <item name="cornerRadius">4dp</item>
+    </style>
+
+    <!-- Enlaces Secundarios -->
+    <style name="Widget.Titan.Link" parent="Widget.MaterialComponents.TextView">
+        <item name="android:textColor">@color/neon_cyan</item>
+        <item name="android:textSize">13sp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:padding">8dp</item>
+    </style>
 </resources>

@@ -1,5 +1,17 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="black">#FF000000</color>
-    <color name="white">#FFFFFFFF</color>
+    <!-- Paleta Retro 80s-90s/Miami Vice/Aerobics/Arcade -->
+    <color name="bg_arcade_dark">#120526</color>
+    <color name="bg_surface">#240A47</color>
+
+    <color name="neon_pink">#FF007F</color>
+    <color name="neon_cyan">#00F0FF</color>
+    <color name="neon_yellow">#FFE600</color>
+
+    <color name="text_primary">#FFFFFF</color>
+    <color name="text_secondary">#D1B3FF</color>
+    <color name="text_hint">#7B629E</color>
+
+    <color name="input_stroke">#00F0FF</color>
+    <color name="button_stroke">#FFE600</color>
 </resources>
