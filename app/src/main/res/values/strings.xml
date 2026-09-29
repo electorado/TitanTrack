@@ -22,4 +22,12 @@
     <string name="title_recovery">Recuperar Contraseña</string>
     <string name="desc_recovery">Introduce tu correo para recibir las instrucciones de restablecimiento</string>
     <string name="btn_send_instructions">Enviar Instrucciones</string>
+
+    <!-- Validación y Errores -->
+    <string name="error_empty_credentials">Introduce correo y contraseña válidos</string>
+
+    <!-- Navegación Inferior (Dashboard) -->
+    <string name="nav_title_routines">Rutinas</string>
+    <string name="nav_title_workout">Entrenamiento</string>
+    <string name="nav_title_profile">Perfil</string>
 </resources>

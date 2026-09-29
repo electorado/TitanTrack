@@ -10,6 +10,6 @@ public class MainActivity extends AppCompatActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         // Punto de entrada temporal para auditar la interfaz estática
-        setContentView(R.layout.activity_login);
+        setContentView(R.layout.activity_forgot_password);
     }
 }
