@@ -37,3 +37,7 @@ Thumbs.db
 # Logs y reportes
 *.log
 lint/
+
+# Archivos de contexto local e instrucciones de asistencia
+GEMINI.md
+
