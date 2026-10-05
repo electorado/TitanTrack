@@ -10,13 +10,13 @@ import androidx.fragment.app.Fragment;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 import com.titantrack.R;
-import com.titantrack.adapters.ExcerciseAdapter;
+import com.titantrack.adapters.ExerciseAdapter;
 import com.titantrack.models.MockDataProvider;
 
 public class RoutinesFragment extends Fragment {
 
     private RecyclerView rvExercises;
-    private ExcerciseAdapter excerciseAdapter;
+    private ExerciseAdapter exerciseAdapter;
 
     public RoutinesFragment() {
         // Constructor público vacío requerido por el framework
@@ -43,7 +43,7 @@ public class RoutinesFragment extends Fragment {
         rvExercises.setLayoutManager(new LinearLayoutManager(requireContext()));
 
         // Inicialización y asignación del adaptador con el catálogo simulado
-        excerciseAdapter = new ExcerciseAdapter(MockDataProvider.getExcercisesCatalog());
-        rvExercises.setAdapter(excerciseAdapter);
+        exerciseAdapter = new ExerciseAdapter(MockDataProvider.getExcercisesCatalog());
+        rvExercises.setAdapter(exerciseAdapter);
     }
 }

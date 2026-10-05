@@ -11,11 +11,11 @@ import com.titantrack.R;
 import com.titantrack.models.Excercise;
 import java.util.List;
 
-public class ExcerciseAdapter extends RecyclerView.Adapter<ExcerciseAdapter.ExerciseViewHolder> {
+public class ExerciseAdapter extends RecyclerView.Adapter<ExerciseAdapter.ExerciseViewHolder> {
 
     private final List<Excercise> excerciseList;
 
-    public ExcerciseAdapter(List<Excercise> excerciseList) {
+    public ExerciseAdapter(List<Excercise> excerciseList) {
         this.excerciseList = excerciseList;
     }
 
@@ -23,7 +23,7 @@ public class ExcerciseAdapter extends RecyclerView.Adapter<ExcerciseAdapter.Exer
     @Override
     public ExerciseViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
         View view = LayoutInflater.from(parent.getContext())
-                .inflate(R.layout.item_excercise_card, parent, false);
+                .inflate(R.layout.item_exercise_card, parent, false);
         return new ExerciseViewHolder(view);
     }
 
