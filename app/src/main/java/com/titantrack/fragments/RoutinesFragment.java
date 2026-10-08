@@ -19,7 +19,7 @@ public class RoutinesFragment extends Fragment {
     private ExerciseAdapter exerciseAdapter;
 
     public RoutinesFragment() {
-        // Constructor público vacío requerido por el framework
+        // Constructor público vacío por requerimiento del framework
     }
 
     @Nullable
