@@ -15,6 +15,7 @@ import androidx.core.view.ViewGroupKt;
 
 import com.google.android.material.textfield.TextInputLayout;
 import com.titantrack.R;
+import com.titantrack.utils.SessionManager;
 
 public class LoginActivity extends AppCompatActivity {
 
@@ -24,11 +25,24 @@ public class LoginActivity extends AppCompatActivity {
     private EditText etPassword;
     private Button btnLogin;
     private TextView tvRegisterLink;
+    private SessionManager sessionManager;
+
 
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+
+        sessionManager = new SessionManager(this);
+
+        if (sessionManager.isLoggedIn()) {
+            Intent intent = new Intent(LoginActivity.this, DashboardActivity.class);
+            intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+            startActivity(intent);
+            finish();
+            return;
+        }
+
         setContentView(R.layout.activity_login);
 
         initViews();

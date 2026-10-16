@@ -10,21 +10,12 @@ import com.google.android.material.button.MaterialButton;
 import com.google.android.material.textfield.TextInputEditText;
 import com.google.android.material.textfield.TextInputLayout;
 import com.titantrack.R;
+import com.titantrack.utils.SessionManager;
+import com.titantrack.utils.Validators;
+
 import java.util.regex.Pattern;
 
 public class RegisterActivity extends AppCompatActivity {
-
-    // Compilación única de la expresión regular de contraseña segura
-    private static final Pattern PASSWORD_PATTERN = Pattern.compile(
-            "^" +
-                    "(?=.*[0-9])" +         // Al menos un dígito
-                    "(?=.*[a-z])" +         // Al menos una minúscula
-                    "(?=.*[A-Z])" +         // Al menos una mayúscula
-                    "(?=.*[@#$%^&+=!._*?~-])" + // Al menos un carácter especial
-                    ".{8,}" +               // Mínimo 8 caracteres
-                    "$"
-    );
-
     private TextInputLayout tilRegName;
     private TextInputLayout tilRegEmail;
     private TextInputLayout tilRegPassword;
@@ -89,7 +80,7 @@ public class RegisterActivity extends AppCompatActivity {
         if (TextUtils.isEmpty(email)) {
             tilRegEmail.setError("El correo electrónico es obligatorio");
             isValid = false;
-        } else if (!Patterns.EMAIL_ADDRESS.matcher(email).matches()) {
+        } else if (!Validators.isValidEmail(email)) {
             tilRegEmail.setError("Introduce un formato de correo válido");
             isValid = false;
         }
@@ -98,7 +89,7 @@ public class RegisterActivity extends AppCompatActivity {
         if (TextUtils.isEmpty(password)) {
             tilRegPassword.setError("La contraseña no puede estar vacía");
             isValid = false;
-        } else if (!isPasswordStrong(password)) {
+        } else if (!Validators.isPasswordStrong(password)) {
             tilRegPassword.setError("Debe tener mín. 8 caracteres, mayúscula, minúscula, número " +
                     "y símbolo (@#$%^&+=!._*?~-)");
             isValid = false;
@@ -114,13 +105,15 @@ public class RegisterActivity extends AppCompatActivity {
         }
 
         if (isValid) {
+            //Instanciar SessionManager y persistir los datos introducidos
+            SessionManager sessionManager = new SessionManager(RegisterActivity.this);
+            sessionManager.createLoginSession(email, name);
+
             Intent intent = new Intent(RegisterActivity.this, DashboardActivity.class);
+            // Flags para limpiar la pila de actividades y evitar volver atrás con Back
+            intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
             startActivity(intent);
             finish();
         }
-    }
-
-    private boolean isPasswordStrong(String password) {
-        return PASSWORD_PATTERN.matcher(password).matches();
     }
 }
