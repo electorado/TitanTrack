@@ -8,15 +8,15 @@ import android.widget.TextView;
 import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
 import com.titantrack.R;
-import com.titantrack.models.Excercise;
+import com.titantrack.models.Exercise;
 import java.util.List;
 
 public class ExerciseAdapter extends RecyclerView.Adapter<ExerciseAdapter.ExerciseViewHolder> {
 
-    private final List<Excercise> excerciseList;
+    private final List<Exercise> exerciseList;
 
-    public ExerciseAdapter(List<Excercise> excerciseList) {
-        this.excerciseList = excerciseList;
+    public ExerciseAdapter(List<Exercise> exerciseList) {
+        this.exerciseList = exerciseList;
     }
 
     @NonNull
@@ -29,13 +29,13 @@ public class ExerciseAdapter extends RecyclerView.Adapter<ExerciseAdapter.Exerci
 
     @Override
     public void onBindViewHolder(@NonNull ExerciseViewHolder holder, int position) {
-        Excercise excercise = excerciseList.get(position);
-        holder.bind(excercise);
+        Exercise exercise = exerciseList.get(position);
+        holder.bind(exercise);
     }
 
     @Override
     public int getItemCount() {
-        return excerciseList != null ? excerciseList.size() : 0;
+        return exerciseList != null ? exerciseList.size() : 0;
     }
 
     public static class ExerciseViewHolder extends RecyclerView.ViewHolder {
@@ -52,12 +52,12 @@ public class ExerciseAdapter extends RecyclerView.Adapter<ExerciseAdapter.Exerci
             tvSetsReps = itemView.findViewById(R.id.tv_exercise_sets_reps);
         }
 
-        public void bind(Excercise excercise) {
-            tvName.setText(excercise.getName());
-            tvMuscle.setText(excercise.getMuscleGroup());
-            String setsRepsText = excercise.getSets() + " x " + excercise.getReps();
+        public void bind(Exercise exercise) {
+            tvName.setText(exercise.getName());
+            tvMuscle.setText(exercise.getMuscleGroup());
+            String setsRepsText = exercise.getSets() + " x " + exercise.getReps();
             tvSetsReps.setText(setsRepsText);
-            ivIcon.setImageResource(excercise.getIconResId());
+            ivIcon.setImageResource(exercise.getIconResId());
         }
     }
 }
