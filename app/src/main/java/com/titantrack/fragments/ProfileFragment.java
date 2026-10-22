@@ -6,6 +6,8 @@ import android.text.TextUtils;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.RadioButton;
+import android.widget.RadioGroup;
 import android.widget.TextView;
 import android.widget.Toast;
 import androidx.annotation.NonNull;
@@ -31,6 +33,9 @@ public class ProfileFragment extends Fragment {
     private MaterialButton btnLogout;
 
     private SessionManager sessionManager;
+    private RadioGroup rgUnitSystem;
+    private RadioButton rbMetric;
+    private RadioButton rbImperial;
 
     @Nullable
     @Override
@@ -58,22 +63,43 @@ public class ProfileFragment extends Fragment {
         etConfirmPassword = view.findViewById(R.id.et_profile_confirm_password);
         btnUpdatePassword = view.findViewById(R.id.btn_profile_update_password);
         btnLogout = view.findViewById(R.id.btn_profile_logout);
+        rgUnitSystem = view.findViewById(R.id.rg_unit_system);
+        rbMetric = view.findViewById(R.id.rb_metric);
+        rbImperial = view.findViewById(R.id.rb_imperial);
     }
 
     private void loadSessionData() {
         String name = sessionManager.getUserName();
         String email = sessionManager.getUserEmail();
+        String currentUnit = sessionManager.getUnitSystem();
+        rgUnitSystem.clearCheck();
+
+        if (SessionManager.UNIT_IMPERIAL.equals(currentUnit)) {
+            rbImperial.setChecked(true);
+        } else {
+            rbMetric.setChecked(true);
+        }
 
         tvProfileName.setText(name != null && !name.isEmpty() ? name : "Usuario TitanTrack");
         tvProfileEmail.setText(email != null && !email.isEmpty() ? email : "Sin correo registrado");
     }
 
     private void setupListeners() {
+        rgUnitSystem.setOnCheckedChangeListener((group, checkedId) -> {
+            if (checkedId == R.id.rb_imperial) {
+                sessionManager.setUnitSystem(SessionManager.UNIT_IMPERIAL);
+                Toast.makeText(requireContext(), "Preferencia: Sistema Imperial", Toast.LENGTH_SHORT).show();
+            } else {
+                sessionManager.setUnitSystem(SessionManager.UNIT_METRIC);
+                Toast.makeText(requireContext(), "Preferencia: Sistema Métrico", Toast.LENGTH_SHORT).show();
+            }
+        });
         btnUpdatePassword.setOnClickListener(v -> handleUpdatePassword());
         btnLogout.setOnClickListener(v -> handleLogout());
     }
 
     private void handleUpdatePassword() {
+
         tilNewPassword.setError(null);
         tilConfirmPassword.setError(null);
 

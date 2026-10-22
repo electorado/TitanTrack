@@ -13,6 +13,9 @@ public class SessionManager {
 
     private final SharedPreferences pref;
     private final SharedPreferences.Editor editor;
+    public static final String UNIT_METRIC = "METRIC";
+    public static final String UNIT_IMPERIAL = "IMPERIAL";
+    private static final String KEY_UNIT_SYSTEM = "unit_system";
 
     public SessionManager(Context context) {
         pref = context.getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE);
@@ -48,4 +51,12 @@ public class SessionManager {
         editor.apply();
     }
 
+    public void setUnitSystem(String unitSystem) {
+        editor.putString(KEY_UNIT_SYSTEM, unitSystem);
+        editor.apply();
+    }
+
+    public String getUnitSystem() {
+        return pref.getString(KEY_UNIT_SYSTEM, UNIT_METRIC);
+    }
 }

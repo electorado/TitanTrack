@@ -50,6 +50,48 @@
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toBottomOf="@id/tv_profile_name" />
 
+        <!-- Sección de Preferencias de Unidades -->
+        <TextView
+            android:id="@+id/tv_units_section"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="20dp"
+            android:text="Sistema de Unidades"
+            android:textColor="@color/text_primary"
+            android:textSize="16sp"
+            android:textStyle="bold"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@id/tv_profile_email" />
+
+        <RadioGroup
+            android:id="@+id/rg_unit_system"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:orientation="horizontal"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@id/tv_units_section">
+
+            <RadioButton
+                android:id="@+id/rb_metric"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Métrico (kg / km)"
+                android:textColor="@color/text_primary"
+                android:buttonTint="@color/neon_cyan" />
+
+            <RadioButton
+                android:id="@+id/rb_imperial"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="24dp"
+                android:text="Imperial (lbs / mi)"
+                android:textColor="@color/text_primary"
+                android:buttonTint="@color/neon_cyan" />
+        </RadioGroup>
+
         <View
             android:id="@+id/divider_profile"
             android:layout_width="0dp"
@@ -58,7 +100,7 @@
             android:background="#2A2A3C"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@id/tv_profile_email" />
+            app:layout_constraintTop_toBottomOf="@id/rg_unit_system" />
 
         <!-- Cabecera de la sección de seguridad -->
         <TextView
@@ -146,6 +188,8 @@
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toBottomOf="@id/btn_profile_update_password"
             app:layout_constraintVertical_bias="1.0" />
+
+
 
     </androidx.constraintlayout.widget.ConstraintLayout>
 </ScrollView>
