@@ -96,7 +96,7 @@ public class Exercise {
         this.iconResId = iconResId;
     }
 
-    // Métodos alias para mantener compatibilidad hacia atrás con ExerciseAdapter
+    // Métodos alias para mantener backward compatibility con ExerciseAdapter
     public int getSets() {
         return suggestedSets;
     }
