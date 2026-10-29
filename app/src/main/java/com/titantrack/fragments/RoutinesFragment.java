@@ -1,25 +1,35 @@
 package com.titantrack.fragments;
 
 import android.os.Bundle;
+import android.text.TextUtils;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.Toast;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.appcompat.app.AlertDialog;
 import androidx.fragment.app.Fragment;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
+import com.google.android.material.floatingactionbutton.FloatingActionButton;
+import com.google.android.material.textfield.TextInputEditText;
 import com.titantrack.R;
-import com.titantrack.adapters.ExerciseAdapter;
-import com.titantrack.models.MockDataProvider;
+import com.titantrack.adapters.RoutineAdapter;
+import com.titantrack.database.AppDatabase;
+import com.titantrack.models.Routine;
+import com.titantrack.models.User;
+import java.util.List;
 
 public class RoutinesFragment extends Fragment {
 
-    private RecyclerView rvExercises;
-    private ExerciseAdapter exerciseAdapter;
+    private RecyclerView rvRoutines;
+    private RoutineAdapter routineAdapter;
+    private AppDatabase db;
+    private final long currentUserId = 1L;
 
     public RoutinesFragment() {
-        // Constructor público vacío por requerimiento del framework
+        // Constructor público vacío requerido por el framework
     }
 
     @Nullable
@@ -34,16 +44,90 @@ public class RoutinesFragment extends Fragment {
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
 
-        rvExercises = view.findViewById(R.id.rv_exercises);
+        // Referencia al RecyclerView del layout (usando el ID existente rv_exercises)
+        rvRoutines = view.findViewById(R.id.rv_exercises);
+        rvRoutines.setHasFixedSize(true);
+        rvRoutines.setLayoutManager(new LinearLayoutManager(requireContext()));
 
-        // Optimización de renderizado cuando la lista no altera sus dimensiones globales
-        rvExercises.setHasFixedSize(true);
+        routineAdapter = new RoutineAdapter();
+        rvRoutines.setAdapter(routineAdapter);
 
-        // Disposición lineal vertical
-        rvExercises.setLayoutManager(new LinearLayoutManager(requireContext()));
+        db = AppDatabase.getInstance(requireContext());
 
-        // Inicialización y asignación del adaptador con el catálogo simulado
-        exerciseAdapter = new ExerciseAdapter(MockDataProvider.getExcercisesCatalog());
-        rvExercises.setAdapter(exerciseAdapter);
+        // Lectura asíncrona inicial de Room
+        loadRoutinesFromDatabase();
+
+        // Configuración del botón flotante para crear nueva rutina
+        FloatingActionButton fabAdd = view.findViewById(R.id.fab_add_routine);
+        if (fabAdd != null) {
+            fabAdd.setOnClickListener(v -> showCreateRoutineDialog());
+        }
+    }
+
+    private void loadRoutinesFromDatabase() {
+        AppDatabase.databaseWriteExecutor.execute(() -> {
+            List<Routine> routines = db.routineDao().getAllRoutines();
+            if (isAdded()) {
+                requireActivity().runOnUiThread(() -> routineAdapter.setRoutines(routines));
+            }
+        });
+    }
+
+    private void showCreateRoutineDialog() {
+        View dialogView = LayoutInflater.from(requireContext()).inflate(R.layout.dialog_add_routine, null);
+        TextInputEditText etName = dialogView.findViewById(R.id.etRoutineName);
+        TextInputEditText etDesc = dialogView.findViewById(R.id.etRoutineDescription);
+        TextInputEditText etDiff = dialogView.findViewById(R.id.etDifficultyLevel);
+
+        new AlertDialog.Builder(requireContext())
+                .setTitle("Nueva Rutina Personalizada")
+                .setView(dialogView)
+                .setPositiveButton("Guardar", (dialog, which) -> {
+                    String name = etName.getText() != null ? etName.getText().toString().trim() : "";
+                    String desc = etDesc.getText() != null ? etDesc.getText().toString().trim() : "";
+                    String diff = etDiff.getText() != null ? etDiff.getText().toString().trim() : "";
+
+                    if (TextUtils.isEmpty(name)) {
+                        Toast.makeText(requireContext(), "El nombre es obligatorio", Toast.LENGTH_SHORT).show();
+                        return;
+                    }
+
+                    Routine newRoutine = new Routine(currentUserId, name, desc, diff);
+
+                    // Transacción asíncrona de guardado en SQLite
+                    AppDatabase.databaseWriteExecutor.execute(() -> {
+                        // Comprobación de seguridad: garantizar que el usuario exista
+                        if (db.userDao().getUserById(currentUserId) == null) {
+                            User defaultUser = new User(
+                                    "Pablo Moncayo Vega",
+                                    "pamoncayo@gmail.com",
+                                    "password123",
+                                    "metric",
+                                    System.currentTimeMillis()
+                            );
+                            defaultUser.setId(currentUserId);
+                            db.userDao().insertUser(defaultUser);
+                        }
+
+                        // Inserción de la rutina
+                        long insertedId = db.routineDao().insertRoutine(newRoutine);
+                        newRoutine.setId(insertedId);
+
+                        // Actualización de la interfaz en el hilo principal
+                        if (isAdded()) {
+                            requireActivity().runOnUiThread(() -> {
+                                routineAdapter.addRoutine(newRoutine);
+                                rvRoutines.scrollToPosition(0);
+                                Toast.makeText(
+                                        requireContext(),
+                                        R.string.msg_routine_saved_success,
+                                        Toast.LENGTH_SHORT
+                                ).show();
+                            });
+                        }
+                    });
+                })
+                .setNegativeButton("Cancelar", null)
+                .show();
     }
 }

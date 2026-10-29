@@ -1,6 +1,9 @@
 package com.titantrack.database;
 
+import android.content.ContentValues;
 import android.content.Context;
+import android.database.sqlite.SQLiteDatabase;
+
 import androidx.annotation.NonNull;
 import androidx.room.Database;
 import androidx.room.Room;
@@ -28,17 +31,14 @@ public abstract class AppDatabase extends RoomDatabase {
     private static final String DATABASE_NAME = "titantrack_database.db";
     private static volatile AppDatabase instance;
 
-    // Executor secundario para transacciones fuera del hilo de la UI
     private static final int NUMBER_OF_THREADS = 4;
     public static final ExecutorService databaseWriteExecutor = Executors.newFixedThreadPool(NUMBER_OF_THREADS);
 
-    // Métodos abstractos para obtener los DAOs
     public abstract UserDao userDao();
     public abstract RoutineDao routineDao();
     public abstract ExerciseDao exerciseDao();
     public abstract WorkoutLogDao workoutLogDao();
 
-    // Singleton sincronizado
     public static AppDatabase getInstance(final Context context) {
         if (instance == null) {
             synchronized (AppDatabase.class) {
@@ -56,16 +56,26 @@ public abstract class AppDatabase extends RoomDatabase {
         return instance;
     }
 
-    // Callback de población inicial (Seeding)
     private static final RoomDatabase.Callback roomDatabaseCallback = new RoomDatabase.Callback() {
         @Override
         public void onCreate(@NonNull SupportSQLiteDatabase db) {
             super.onCreate(db);
+
+            // Inserción síncrona directa sobre SQLite para garantizar el usuario con id=1
+            ContentValues userValues = new ContentValues();
+            userValues.put("id", 1L);
+            userValues.put("name", "Demo Athlete");
+            userValues.put("email", "demo@titantrack.com");
+            userValues.put("password_hash", "paSSword#123");
+            userValues.put("unit_system", "metric");
+            userValues.put("created_at", System.currentTimeMillis());
+            db.insert("users", SQLiteDatabase.CONFLICT_REPLACE, userValues);
+
+            // Poblado asíncrono del catálogo de ejercicios
             databaseWriteExecutor.execute(() -> {
-                if (instance != null) {
-                    ExerciseDao exerciseDao = instance.exerciseDao();
-                    // Inserción masiva del catálogo de ejercicios inicial
-                    exerciseDao.insertAll(MockDataProvider.getExcercisesCatalog());
+                AppDatabase database = instance;
+                if (database != null) {
+                    database.exerciseDao().insertAll(MockDataProvider.getExcercisesCatalog());
                 }
             });
         }

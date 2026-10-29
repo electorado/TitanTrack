@@ -36,4 +36,8 @@
     <string name="title_workout_session">Sesión de Entrenamiento</string>
     <string name="title_user_profile">Perfil de Usuario</string>
 
+    <!-- Otros Strings de la app -->
+    <string name="desc_add_routine">Añadir rutina</string>
+    <string name="msg_routine_saved_success">Rutina guardada con éxito</string>
+
 </resources>
