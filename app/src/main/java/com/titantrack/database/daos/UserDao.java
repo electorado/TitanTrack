@@ -21,4 +21,6 @@ public interface UserDao {
 
     @Query("SELECT * FROM users WHERE id = :userId LIMIT 1")
     User getUserById(long userId);
+    @Query("SELECT * FROM users WHERE email = :email AND password_hash = :password LIMIT 1")
+    User login(String email, String password);
 }

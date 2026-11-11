@@ -48,7 +48,7 @@ public class WorkoutFragment extends Fragment {
 
     // Capa de Persistencia Room
     private AppDatabase db;
-    private final long currentUserId = 1L;      // Usuario por defecto autenticado
+    private long currentUserId = 1L;      // Usuario por defecto autenticado
     private final long currentExerciseId = 1L;  // Ejercicio base para la sesión
 
     public WorkoutFragment() {
@@ -67,22 +67,27 @@ public class WorkoutFragment extends Fragment {
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
 
-        // Inicialización de base de datos Room
+        // 1. Inicialización de base de datos Room
         db = AppDatabase.getInstance(requireContext());
 
+        // 2. Recuperación de la sesión autenticada desde SharedPreferences
+        android.content.SharedPreferences prefs = requireContext().getSharedPreferences("TitanTrackPrefs", android.content.Context.MODE_PRIVATE);
+        currentUserId = prefs.getLong("logged_user_id", 1L);
+
+        // 3. Inicialización de contenedores y vistas
         svWorkoutContainer = view.findViewById(R.id.svWorkoutContainer);
 
-        // Inicialización de componentes del temporizador
+        // Componentes del temporizador
         tvTimerDisplay = view.findViewById(R.id.tvTimerDisplay);
         btnStartTimer = view.findViewById(R.id.btnStartTimer);
         btnResetTimer = view.findViewById(R.id.btnResetTimer);
 
-        // Inicialización de componentes de series dinámicas
+        // Componentes de series dinámicas
         llSetsContainer = view.findViewById(R.id.llSetsContainer);
         btnAddSet = view.findViewById(R.id.btnAddSet);
         btnSaveWorkout = view.findViewById(R.id.btnSaveWorkout);
 
-        // Eventos del Temporizador
+        // 4. Eventos del Temporizador
         btnStartTimer.setOnClickListener(v -> {
             if (isTimerRunning) {
                 pauseTimer();
@@ -93,12 +98,12 @@ public class WorkoutFragment extends Fragment {
 
         btnResetTimer.setOnClickListener(v -> resetTimer());
 
-        // Eventos de Formulario Dinámico
+        // 5. Eventos de Formulario Dinámico
         btnAddSet.setOnClickListener(v -> addNewSetRow());
 
         btnSaveWorkout.setOnClickListener(v -> validateAndCaptureData());
 
-        // Inicializar con la primera serie
+        // 6. Configuración inicial de la sesión
         addNewSetRow();
         updateCountDownText();
     }
@@ -246,19 +251,29 @@ public class WorkoutFragment extends Fragment {
 
         // Despacho transaccional asíncrono fuera del UI Thread
         AppDatabase.databaseWriteExecutor.execute(() -> {
-            db.workoutLogDao().insertAllLogs(logsToPersist);
+            try {
+                android.util.Log.d("TITAN_DB", "Iniciando inserción de " + logsToPersist.size() + " registros...");
+                db.workoutLogDao().insertAllLogs(logsToPersist);
+                android.util.Log.d("TITAN_DB", "Inserción completada con éxito en SQLite.");
 
-            if (isAdded() && getActivity() != null) {
-                getActivity().runOnUiThread(() -> {
-                    Toast.makeText(requireContext(),
-                            "Sesión guardada en SQLite. Volumen: " + String.format(Locale.getDefault(), "%.1f kg", finalVolume),
-                            Toast.LENGTH_LONG).show();
+                if (isAdded() && getActivity() != null) {
+                    getActivity().runOnUiThread(() -> {
+                        Toast.makeText(requireContext(),
+                                "Sesión guardada en SQLite. Volumen: " + String.format(Locale.getDefault(), "%.1f kg", finalVolume),
+                                Toast.LENGTH_LONG).show();
 
-                    // Reseteo de la vista para el siguiente entrenamiento
-                    llSetsContainer.removeAllViews();
-                    addNewSetRow();
-                    resetTimer();
-                });
+                        llSetsContainer.removeAllViews();
+                        addNewSetRow();
+                        resetTimer();
+                    });
+                }
+            } catch (Exception e) {
+                android.util.Log.e("TITAN_DB", "ERROR CRÍTICO AL INSERTAR EN ROOM: " + e.getMessage(), e);
+                if (isAdded() && getActivity() != null) {
+                    getActivity().runOnUiThread(() ->
+                            Toast.makeText(requireContext(), "Error de persistencia: " + e.getMessage(), Toast.LENGTH_LONG).show()
+                    );
+                }
             }
         });
     }
