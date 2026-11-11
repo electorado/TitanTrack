@@ -7,6 +7,7 @@ import androidx.fragment.app.FragmentManager;
 
 import com.google.android.material.bottomnavigation.BottomNavigationView;
 import com.titantrack.R;
+import com.titantrack.fragments.HistoryFragment;
 import com.titantrack.fragments.ProfileFragment;
 import com.titantrack.fragments.RoutinesFragment;
 import com.titantrack.fragments.WorkoutFragment;
@@ -33,6 +34,8 @@ public class DashboardActivity extends AppCompatActivity {
                 selectedFragment = new RoutinesFragment();
             } else if (itemId == R.id.nav_workout) {
                 selectedFragment = new WorkoutFragment();
+            } else if (itemId == R.id.nav_history) {
+                selectedFragment = new HistoryFragment();
             } else if (itemId == R.id.nav_profile) {
                 selectedFragment = new ProfileFragment();
             }
