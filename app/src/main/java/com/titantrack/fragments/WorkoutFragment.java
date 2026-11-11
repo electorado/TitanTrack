@@ -19,6 +19,8 @@ import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
 
 import com.titantrack.R;
+import com.titantrack.database.AppDatabase;
+import com.titantrack.models.WorkoutLog;
 import com.titantrack.models.WorkoutSet;
 
 import java.util.ArrayList;
@@ -44,6 +46,11 @@ public class WorkoutFragment extends Fragment {
     private Button btnAddSet;
     private Button btnSaveWorkout;
 
+    // Capa de Persistencia Room
+    private AppDatabase db;
+    private final long currentUserId = 1L;      // Usuario por defecto autenticado
+    private final long currentExerciseId = 1L;  // Ejercicio base para la sesión
+
     public WorkoutFragment() {
         // Constructor público vacío requerido por el framework
     }
@@ -59,6 +66,9 @@ public class WorkoutFragment extends Fragment {
     @Override
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
+
+        // Inicialización de base de datos Room
+        db = AppDatabase.getInstance(requireContext());
 
         svWorkoutContainer = view.findViewById(R.id.svWorkoutContainer);
 
@@ -175,14 +185,19 @@ public class WorkoutFragment extends Fragment {
         }
     }
 
+    // --- FASE 3: VALIDACIÓN, CÁLCULO Y PERSISTENCIA TRANSACCIONAL (ROOM) ---
+
     private void validateAndCaptureData() {
-        List<WorkoutSet> capturedSets = new ArrayList<>();
         int count = llSetsContainer.getChildCount();
 
         if (count == 0) {
             Toast.makeText(requireContext(), "Agrega al menos una serie", Toast.LENGTH_SHORT).show();
             return;
         }
+
+        List<WorkoutLog> logsToPersist = new ArrayList<>();
+        long sessionTimestamp = System.currentTimeMillis();
+        double calculatedTotalVolume = 0.0;
 
         for (int i = 0; i < count; i++) {
             View row = llSetsContainer.getChildAt(i);
@@ -198,26 +213,59 @@ public class WorkoutFragment extends Fragment {
             }
 
             try {
-                // Normalización: si el usuario usa coma (ej. "62,5"), se convierte a punto ("62.5")
                 weightStr = weightStr.replace(',', '.');
-
                 double weight = Double.parseDouble(weightStr);
                 int reps = Integer.parseInt(repsStr);
-                capturedSets.add(new WorkoutSet(i + 1, weight, reps));
+
+                if (weight < 0 || reps <= 0) {
+                    Toast.makeText(requireContext(), "Valores inválidos en la serie " + (i + 1), Toast.LENGTH_SHORT).show();
+                    return;
+                }
+
+                calculatedTotalVolume += (weight * reps);
+
+                // Instancia directa de la entidad relacional WorkoutLog
+                WorkoutLog log = new WorkoutLog(
+                        currentUserId,
+                        currentExerciseId,
+                        sessionTimestamp,
+                        i + 1,          // completedSets (índice correlativo)
+                        reps,           // completedReps
+                        weight,         // weightUsed
+                        "Serie " + (i + 1) + " guardada" // notes
+                );
+                logsToPersist.add(log);
+
             } catch (NumberFormatException e) {
                 Toast.makeText(requireContext(), "Formato numérico inválido en serie " + (i + 1), Toast.LENGTH_SHORT).show();
                 return;
             }
         }
 
-        // Datos capturados listos para persistencia
-        Toast.makeText(requireContext(), "Registradas " + capturedSets.size() + " series con éxito", Toast.LENGTH_SHORT).show();
+        final double finalVolume = calculatedTotalVolume;
+
+        // Despacho transaccional asíncrono fuera del UI Thread
+        AppDatabase.databaseWriteExecutor.execute(() -> {
+            db.workoutLogDao().insertAllLogs(logsToPersist);
+
+            if (isAdded() && getActivity() != null) {
+                getActivity().runOnUiThread(() -> {
+                    Toast.makeText(requireContext(),
+                            "Sesión guardada en SQLite. Volumen: " + String.format(Locale.getDefault(), "%.1f kg", finalVolume),
+                            Toast.LENGTH_LONG).show();
+
+                    // Reseteo de la vista para el siguiente entrenamiento
+                    llSetsContainer.removeAllViews();
+                    addNewSetRow();
+                    resetTimer();
+                });
+            }
+        });
     }
 
     @Override
     public void onDestroyView() {
         super.onDestroyView();
-        // Evitar fugas de memoria cancelando el timer al destruir la vista
         if (countDownTimer != null) {
             countDownTimer.cancel();
         }
