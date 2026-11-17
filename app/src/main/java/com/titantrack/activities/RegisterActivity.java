@@ -5,11 +5,14 @@ import android.os.Bundle;
 import android.text.TextUtils;
 import android.util.Patterns;
 import android.widget.TextView;
+import android.widget.Toast;
 import androidx.appcompat.app.AppCompatActivity;
 import com.google.android.material.button.MaterialButton;
 import com.google.android.material.textfield.TextInputEditText;
 import com.google.android.material.textfield.TextInputLayout;
 import com.titantrack.R;
+import com.titantrack.database.AppDatabase;
+import com.titantrack.models.User;
 import com.titantrack.utils.SessionManager;
 import com.titantrack.utils.Validators;
 
@@ -28,11 +31,14 @@ public class RegisterActivity extends AppCompatActivity {
 
     private MaterialButton btnRegSubmit;
     private TextView tvLinkBackToLogin;
+    private AppDatabase db;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_register);
+
+        db = AppDatabase.getInstance(this);
 
         initViews();
         setupListeners();
@@ -105,15 +111,45 @@ public class RegisterActivity extends AppCompatActivity {
         }
 
         if (isValid) {
-            //Instanciar SessionManager y persistir los datos introducidos
-            SessionManager sessionManager = new SessionManager(RegisterActivity.this);
-            sessionManager.createLoginSession(email, name);
+            btnRegSubmit.setEnabled(false);
 
-            Intent intent = new Intent(RegisterActivity.this, DashboardActivity.class);
-            // Flags para limpiar la pila de actividades y evitar volver atrás con Back
-            intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
-            startActivity(intent);
-            finish();
+            AppDatabase.databaseWriteExecutor.execute(() -> {
+                User existingUser = db.userDao().getUserByEmail(email);
+                if (existingUser != null) {
+                    runOnUiThread(() -> {
+                        btnRegSubmit.setEnabled(true);
+                        tilRegEmail.setError("Este correo electrónico ya está registrado");
+                        Toast.makeText(RegisterActivity.this, "El usuario ya existe", Toast.LENGTH_SHORT).show();
+                    });
+                    return;
+                }
+
+                User newUser = new User(name, email, password, "METRIC", System.currentTimeMillis());
+                long newUserId = db.userDao().insertUser(newUser);
+
+                runOnUiThread(() -> {
+                    btnRegSubmit.setEnabled(true);
+
+                    // 1. Sesión oficial corporativa mediante SessionManager
+                    SessionManager sessionManager = new SessionManager(RegisterActivity.this);
+                    sessionManager.createLoginSession(email, name);
+                    sessionManager.setUnitSystem(SessionManager.UNIT_METRIC);
+
+                    // 2. Persistencia complementaria del ID numérico para Room
+                    getSharedPreferences("TitanTrackPrefs", MODE_PRIVATE)
+                            .edit()
+                            .putLong("logged_user_id", newUserId)
+                            .apply();
+
+                    Toast.makeText(RegisterActivity.this, "Cuenta creada con éxito", Toast.LENGTH_SHORT).show();
+
+                    Intent intent = new Intent(RegisterActivity.this, DashboardActivity.class);
+                    // Flags para limpiar la pila de actividades y evitar volver atrás con Back
+                    intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+                    startActivity(intent);
+                    finish();
+                });
+            });
         }
     }
 }

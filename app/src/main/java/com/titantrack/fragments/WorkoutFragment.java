@@ -21,7 +21,6 @@ import androidx.fragment.app.Fragment;
 import com.titantrack.R;
 import com.titantrack.database.AppDatabase;
 import com.titantrack.models.WorkoutLog;
-import com.titantrack.models.WorkoutSet;
 
 import java.util.ArrayList;
 import java.util.List;

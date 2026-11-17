@@ -26,13 +26,8 @@
         <!-- Pantalla de registro de usuarios -->
         <activity
             android:name=".activities.RegisterActivity"
-            android:exported="true"
-            android:windowSoftInputMode="adjustResize">
-            <intent-filter>
-                <action android:name="android.intent.action.MAIN" />
-                <category android:name="android.intent.category.LAUNCHER" />
-            </intent-filter>
-        </activity>
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
 
 
         <!-- Pantalla principal tras la autenticación -->
