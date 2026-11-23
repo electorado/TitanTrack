@@ -20,6 +20,43 @@
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent" />
 
+    <!-- Selector de vista: Mis Rutinas vs Catálogo de Ejercicios -->
+    <com.google.android.material.button.MaterialButtonToggleGroup
+        android:id="@+id/toggle_group_routines"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="16dp"
+        android:layout_marginTop="12dp"
+        android:layout_marginEnd="16dp"
+        app:checkedButton="@id/btn_tab_routines"
+        app:selectionRequired="true"
+        app:singleSelection="true"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/tv_routines_header">
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btn_tab_routines"
+            style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:text="Mis Rutinas"
+            android:textColor="@color/text_primary"
+            app:strokeColor="@color/neon_pink" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btn_tab_exercises"
+            style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:text="Catálogo Ejercicios"
+            android:textColor="@color/text_primary"
+            app:strokeColor="@color/neon_cyan" />
+
+    </com.google.android.material.button.MaterialButtonToggleGroup>
+
     <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/rv_exercises"
         android:layout_width="0dp"
@@ -31,7 +68,7 @@
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/tv_routines_header"
+        app:layout_constraintTop_toBottomOf="@id/toggle_group_routines"
         tools:listitem="@layout/item_routine"
         tools:itemCount="4" />
 

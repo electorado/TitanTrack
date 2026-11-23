@@ -59,9 +59,11 @@ public class ExerciseAdapter extends RecyclerView.Adapter<ExerciseAdapter.Exerci
             String setsRepsText = exercise.getSets() + " x " + exercise.getReps();
             tvSetsReps.setText(setsRepsText);
 
-            // Carga asíncrona delegada en Glide: gestión eficiente de memoria, transformaciones y prevención de OOM
+            // Carga asíncrona delegada en Glide: gestión eficiente de memoria, transformaciones y
+            // prevención de OOM
             Glide.with(itemView.getContext())
-                    .load(exercise.getIconResId() != 0 ? exercise.getIconResId() : R.drawable.ic_nav_workout)
+                    .load(exercise.getIconResId() != 0 ? exercise.getIconResId() :
+                            R.drawable.ic_nav_workout)
                     .placeholder(R.drawable.ic_image_placeholder)
                     .error(R.drawable.ic_broken_image)
                     .centerCrop()

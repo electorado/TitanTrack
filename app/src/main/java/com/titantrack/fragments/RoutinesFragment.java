@@ -12,11 +12,14 @@ import androidx.appcompat.app.AlertDialog;
 import androidx.fragment.app.Fragment;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
+import com.google.android.material.button.MaterialButtonToggleGroup;
 import com.google.android.material.floatingactionbutton.FloatingActionButton;
 import com.google.android.material.textfield.TextInputEditText;
 import com.titantrack.R;
+import com.titantrack.adapters.ExerciseAdapter;
 import com.titantrack.adapters.RoutineAdapter;
 import com.titantrack.database.AppDatabase;
+import com.titantrack.models.Exercise;
 import com.titantrack.models.Routine;
 import com.titantrack.models.User;
 import java.util.List;
@@ -25,6 +28,9 @@ public class RoutinesFragment extends Fragment {
 
     private RecyclerView rvRoutines;
     private RoutineAdapter routineAdapter;
+    private ExerciseAdapter exerciseAdapter;
+    private MaterialButtonToggleGroup toggleGroup;
+    private FloatingActionButton fabAdd;
     private AppDatabase db;
     private final long currentUserId = 1L;
 
@@ -54,14 +60,50 @@ public class RoutinesFragment extends Fragment {
 
         db = AppDatabase.getInstance(requireContext());
 
-        // Lectura asíncrona inicial de Room
-        loadRoutinesFromDatabase();
-
         // Configuración del botón flotante para crear nueva rutina
-        FloatingActionButton fabAdd = view.findViewById(R.id.fab_add_routine);
+        fabAdd = view.findViewById(R.id.fab_add_routine);
         if (fabAdd != null) {
             fabAdd.setOnClickListener(v -> showCreateRoutineDialog());
         }
+
+        // Selector dinámico de vista: Mis Rutinas (SQLite) vs Catálogo de Ejercicios (Glide)
+        toggleGroup = view.findViewById(R.id.toggle_group_routines);
+        if (toggleGroup != null) {
+            toggleGroup.addOnButtonCheckedListener((group, checkedId, isChecked) -> {
+                if (!isChecked) return;
+                if (checkedId == R.id.btn_tab_routines) {
+                    switchToRoutinesView();
+                } else if (checkedId == R.id.btn_tab_exercises) {
+                    switchToExercisesCatalogView();
+                }
+            });
+        }
+
+        // Lectura asíncrona inicial de Room
+        loadRoutinesFromDatabase();
+    }
+
+    private void switchToRoutinesView() {
+        if (fabAdd != null) fabAdd.setVisibility(View.VISIBLE);
+        rvRoutines.setAdapter(routineAdapter);
+        loadRoutinesFromDatabase();
+    }
+
+    private void switchToExercisesCatalogView() {
+        if (fabAdd != null) fabAdd.setVisibility(View.GONE);
+        AppDatabase.databaseWriteExecutor.execute(() -> {
+            List<Exercise> exercises = db.exerciseDao().getAllExercises();
+            if (exercises == null || exercises.isEmpty()) {
+                exercises = com.titantrack.models.MockDataProvider.getExcercisesCatalog();
+            }
+            List<Exercise> finalExercises = exercises;
+            if (isAdded()) {
+                requireActivity().runOnUiThread(() -> {
+                    exerciseAdapter = new ExerciseAdapter(finalExercises);
+                    rvRoutines.setAdapter(exerciseAdapter);
+                });
+            }
+        });
     }
 
     private void loadRoutinesFromDatabase() {
