@@ -25,7 +25,7 @@
             app:layout_constraintTop_toTopOf="parent" />
 
         <!-- Contenedor del Avatar y disparador de captura con cámara -->
-        <FrameLayout
+        <androidx.constraintlayout.widget.ConstraintLayout
             android:id="@+id/fl_avatar_container"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
@@ -34,28 +34,37 @@
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toBottomOf="@id/tv_profile_title">
 
-            <ImageView
+            <com.google.android.material.imageview.ShapeableImageView
                 android:id="@+id/iv_profile_avatar"
-                android:layout_width="100dp"
-                android:layout_height="100dp"
-                android:background="@drawable/ic_launcher_background"
+                android:layout_width="120dp"
+                android:layout_height="120dp"
+                android:background="@color/bg_surface"
                 android:contentDescription="Foto de perfil de usuario"
-                android:padding="8dp"
                 android:scaleType="centerCrop"
-                android:src="@drawable/ic_nav_profile" />
+                android:src="@drawable/ic_nav_profile"
+                app:shapeAppearanceOverlay="@style/ShapeAppearance.Circle"
+                app:strokeColor="@color/neon_cyan"
+                app:strokeWidth="3dp"
+                app:layout_constraintBottom_toBottomOf="parent"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toTopOf="parent" />
 
             <com.google.android.material.floatingactionbutton.FloatingActionButton
                 android:id="@+id/btn_profile_camera"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_gravity="bottom|end"
+                android:layout_marginEnd="2dp"
+                android:layout_marginBottom="2dp"
                 android:contentDescription="Capturar fotografía de perfil con cámara"
                 android:src="@drawable/ic_camera"
-                app:backgroundTint="@color/neon_cyan"
+                app:backgroundTint="@color/neon_pink"
                 app:fabCustomSize="36dp"
-                app:maxImageSize="20dp"
-                app:tint="@color/bg_arcade_dark" />
-        </FrameLayout>
+                app:maxImageSize="18dp"
+                app:tint="@color/text_primary"
+                app:layout_constraintBottom_toBottomOf="@id/iv_profile_avatar"
+                app:layout_constraintEnd_toEndOf="@id/iv_profile_avatar" />
+        </androidx.constraintlayout.widget.ConstraintLayout>
 
         <!-- Bloque informativo de usuario (recuperado de SessionManager) -->
         <TextView
