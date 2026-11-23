@@ -7,6 +7,7 @@ import android.widget.ImageView;
 import android.widget.TextView;
 import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
+import com.bumptech.glide.Glide;
 import com.titantrack.R;
 import com.titantrack.models.Exercise;
 import java.util.List;
@@ -57,7 +58,14 @@ public class ExerciseAdapter extends RecyclerView.Adapter<ExerciseAdapter.Exerci
             tvMuscle.setText(exercise.getMuscleGroup());
             String setsRepsText = exercise.getSets() + " x " + exercise.getReps();
             tvSetsReps.setText(setsRepsText);
-            ivIcon.setImageResource(exercise.getIconResId());
+
+            // Carga asíncrona delegada en Glide: gestión eficiente de memoria, transformaciones y prevención de OOM
+            Glide.with(itemView.getContext())
+                    .load(exercise.getIconResId() != 0 ? exercise.getIconResId() : R.drawable.ic_nav_workout)
+                    .placeholder(R.drawable.ic_image_placeholder)
+                    .error(R.drawable.ic_broken_image)
+                    .centerCrop()
+                    .into(ivIcon);
         }
     }
 }

@@ -1,19 +1,31 @@
 package com.titantrack.fragments;
 
+import android.Manifest;
 import android.content.Intent;
+import android.content.pm.PackageManager;
+import android.graphics.Bitmap;
 import android.os.Bundle;
 import android.text.TextUtils;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.ImageView;
 import android.widget.RadioButton;
 import android.widget.RadioGroup;
 import android.widget.TextView;
 import android.widget.Toast;
+
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.appcompat.app.AlertDialog;
+import androidx.core.content.ContextCompat;
 import androidx.fragment.app.Fragment;
+
+import com.bumptech.glide.Glide;
 import com.google.android.material.button.MaterialButton;
+import com.google.android.material.floatingactionbutton.FloatingActionButton;
 import com.google.android.material.textfield.TextInputEditText;
 import com.google.android.material.textfield.TextInputLayout;
 import com.titantrack.R;
@@ -23,6 +35,11 @@ import com.titantrack.utils.Validators;
 
 public class ProfileFragment extends Fragment {
 
+    // Componentes visuales de Avatar y Hardware de Cámara
+    private ImageView ivProfileAvatar;
+    private FloatingActionButton btnProfileCamera;
+
+    // Componentes visuales de datos de usuario
     private TextView tvProfileName;
     private TextView tvProfileEmail;
     private TextInputLayout tilNewPassword;
@@ -32,10 +49,62 @@ public class ProfileFragment extends Fragment {
     private MaterialButton btnUpdatePassword;
     private MaterialButton btnLogout;
 
+    // Gestión de configuración y preferencias
     private SessionManager sessionManager;
     private RadioGroup rgUnitSystem;
     private RadioButton rbMetric;
     private RadioButton rbImperial;
+
+    // Contratos de Activity Result para permisos en runtime y hardware de cámara
+    private ActivityResultLauncher<String> requestCameraPermissionLauncher;
+    private ActivityResultLauncher<Void> takePictureLauncher;
+
+    @Override
+    public void onCreate(@Nullable Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        registerActivityContracts();
+    }
+
+    /**
+     * Inicialización y registro de contratos de Activity Result desacoplados del ciclo de vida.
+     */
+    private void registerActivityContracts() {
+        // 1. Contrato para la solicitud dinámica de permisos en tiempo de ejecución (Runtime Permissions)
+        requestCameraPermissionLauncher = registerForActivityResult(
+                new ActivityResultContracts.RequestPermission(),
+                isGranted -> {
+                    if (isGranted) {
+                        launchCameraCapture();
+                    } else {
+                        if (shouldShowRequestPermissionRationale(Manifest.permission.CAMERA)) {
+                            showCameraRationaleDialog();
+                        } else {
+                            Toast.makeText(requireContext(),
+                                    "Permiso de cámara denegado. Habilítalo en los ajustes del dispositivo.",
+                                    Toast.LENGTH_LONG).show();
+                        }
+                    }
+                }
+        );
+
+        // 2. Contrato para interactuar con el hardware de cámara y capturar el Bitmap resultante
+        takePictureLauncher = registerForActivityResult(
+                new ActivityResultContracts.TakePicturePreview(),
+                bitmap -> {
+                    if (bitmap != null) {
+                        // Renderizado reactivo con transformación circular mediante Glide
+                        Glide.with(this)
+                                .load(bitmap)
+                                .circleCrop()
+                                .placeholder(R.drawable.ic_image_placeholder)
+                                .error(R.drawable.ic_broken_image)
+                                .into(ivProfileAvatar);
+
+                        Toast.makeText(requireContext(), "Foto de perfil actualizada", Toast.LENGTH_SHORT).show();
+                    }
+                }
+        );
+    }
 
     @Nullable
     @Override
@@ -55,6 +124,8 @@ public class ProfileFragment extends Fragment {
     }
 
     private void initViews(View view) {
+        ivProfileAvatar = view.findViewById(R.id.iv_profile_avatar);
+        btnProfileCamera = view.findViewById(R.id.btn_profile_camera);
         tvProfileName = view.findViewById(R.id.tv_profile_name);
         tvProfileEmail = view.findViewById(R.id.tv_profile_email);
         tilNewPassword = view.findViewById(R.id.til_profile_new_password);
@@ -82,9 +153,23 @@ public class ProfileFragment extends Fragment {
 
         tvProfileName.setText(name != null && !name.isEmpty() ? name : "Usuario TitanTrack");
         tvProfileEmail.setText(email != null && !email.isEmpty() ? email : "Sin correo registrado");
+
+        // Carga inicial del avatar por defecto con transformación circular mediante Glide
+        Glide.with(this)
+                .load(R.drawable.ic_nav_profile)
+                .circleCrop()
+                .placeholder(R.drawable.ic_image_placeholder)
+                .into(ivProfileAvatar);
     }
 
     private void setupListeners() {
+        // Disparador de interacción con la cámara sobre avatar o botón flotante
+        View.OnClickListener cameraClickListener = v -> handleCameraAction();
+        ivProfileAvatar.setOnClickListener(cameraClickListener);
+        if (btnProfileCamera != null) {
+            btnProfileCamera.setOnClickListener(cameraClickListener);
+        }
+
         rgUnitSystem.setOnCheckedChangeListener((group, checkedId) -> {
             if (checkedId == R.id.rb_imperial) {
                 sessionManager.setUnitSystem(SessionManager.UNIT_IMPERIAL);
@@ -94,12 +179,46 @@ public class ProfileFragment extends Fragment {
                 Toast.makeText(requireContext(), "Preferencia: Sistema Métrico", Toast.LENGTH_SHORT).show();
             }
         });
+
         btnUpdatePassword.setOnClickListener(v -> handleUpdatePassword());
         btnLogout.setOnClickListener(v -> handleLogout());
     }
 
-    private void handleUpdatePassword() {
+    /**
+     * Evalúa el estado del permiso en tiempo de ejecución antes de interactuar con el hardware de cámara.
+     */
+    private void handleCameraAction() {
+        if (ContextCompat.checkSelfPermission(requireContext(), Manifest.permission.CAMERA)
+                == PackageManager.PERMISSION_GRANTED) {
+            launchCameraCapture();
+        } else if (shouldShowRequestPermissionRationale(Manifest.permission.CAMERA)) {
+            showCameraRationaleDialog();
+        } else {
+            requestCameraPermissionLauncher.launch(Manifest.permission.CAMERA);
+        }
+    }
 
+    /**
+     * Despliega un cuadro de diálogo pedagógico (Rationale Dialog) conforme a las directrices de seguridad de Android.
+     */
+    private void showCameraRationaleDialog() {
+        new AlertDialog.Builder(requireContext())
+                .setTitle("Permiso de Cámara Requerido")
+                .setMessage("TitanTrack requiere acceso a la cámara para capturar y personalizar tu fotografía de perfil.")
+                .setPositiveButton("Conceder", (dialog, which) ->
+                        requestCameraPermissionLauncher.launch(Manifest.permission.CAMERA))
+                .setNegativeButton("Cancelar", null)
+                .show();
+    }
+
+    /**
+     * Despacha el contrato de captura fotográfica hacia el subsistema de cámara del dispositivo o emulador AVD.
+     */
+    private void launchCameraCapture() {
+        takePictureLauncher.launch(null);
+    }
+
+    private void handleUpdatePassword() {
         tilNewPassword.setError(null);
         tilConfirmPassword.setError(null);
 
