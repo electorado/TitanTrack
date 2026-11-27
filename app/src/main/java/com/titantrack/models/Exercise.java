@@ -27,6 +27,9 @@ public class Exercise {
     @ColumnInfo(name = "icon_res_id")
     private int iconResId;
 
+    @Ignore
+    private String imageUrl;
+
     // Constructor principal utilizado por Room
     public Exercise(String name, String muscleGroup, int suggestedSets, int suggestedReps, int iconResId) {
         this.name = name;
@@ -94,6 +97,14 @@ public class Exercise {
 
     public void setIconResId(int iconResId) {
         this.iconResId = iconResId;
+    }
+
+    public String getImageUrl() {
+        return imageUrl;
+    }
+
+    public void setImageUrl(String imageUrl) {
+        this.imageUrl = imageUrl;
     }
 
     // Métodos alias para mantener backward compatibility con ExerciseAdapter

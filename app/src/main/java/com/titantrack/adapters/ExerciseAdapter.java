@@ -14,10 +14,18 @@ import java.util.List;
 
 public class ExerciseAdapter extends RecyclerView.Adapter<ExerciseAdapter.ExerciseViewHolder> {
 
-    private final List<Exercise> exerciseList;
+    private List<Exercise> exerciseList;
 
     public ExerciseAdapter(List<Exercise> exerciseList) {
-        this.exerciseList = exerciseList;
+        this.exerciseList = exerciseList != null ? exerciseList : new java.util.ArrayList<>();
+    }
+
+    /**
+     * Actualiza la lista de datos del catálogo dinámico (remoto o local) y notifica al RecyclerView.
+     */
+    public void setExercises(List<Exercise> newExercises) {
+        this.exerciseList = newExercises != null ? newExercises : new java.util.ArrayList<>();
+        notifyDataSetChanged();
     }
 
     @NonNull
@@ -59,11 +67,18 @@ public class ExerciseAdapter extends RecyclerView.Adapter<ExerciseAdapter.Exerci
             String setsRepsText = exercise.getSets() + " x " + exercise.getReps();
             tvSetsReps.setText(setsRepsText);
 
-            // Carga asíncrona delegada en Glide: gestión eficiente de memoria, transformaciones y
-            // prevención de OOM
+            // Carga asíncrona delegada en Glide: soporta tanto URLs remotas (REST API) como drawables locales
+            Object imageSource;
+            if (exercise.getImageUrl() != null && !exercise.getImageUrl().trim().isEmpty()) {
+                imageSource = exercise.getImageUrl();
+            } else if (exercise.getIconResId() != 0) {
+                imageSource = exercise.getIconResId();
+            } else {
+                imageSource = R.drawable.ic_nav_workout;
+            }
+
             Glide.with(itemView.getContext())
-                    .load(exercise.getIconResId() != 0 ? exercise.getIconResId() :
-                            R.drawable.ic_nav_workout)
+                    .load(imageSource)
                     .placeholder(R.drawable.ic_image_placeholder)
                     .error(R.drawable.ic_broken_image)
                     .centerCrop()

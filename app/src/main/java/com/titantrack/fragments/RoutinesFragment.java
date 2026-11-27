@@ -2,9 +2,11 @@ package com.titantrack.fragments;
 
 import android.os.Bundle;
 import android.text.TextUtils;
+import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.ProgressBar;
 import android.widget.Toast;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -22,15 +24,25 @@ import com.titantrack.database.AppDatabase;
 import com.titantrack.models.Exercise;
 import com.titantrack.models.Routine;
 import com.titantrack.models.User;
+import com.titantrack.network.RetrofitClient;
+import com.titantrack.network.models.ExerciseApiResponse;
+import com.titantrack.network.models.ExerciseDto;
+import java.util.ArrayList;
 import java.util.List;
+import retrofit2.Call;
+import retrofit2.Callback;
+import retrofit2.Response;
 
 public class RoutinesFragment extends Fragment {
+
+    private static final String TAG = "TitanTrackNetwork";
 
     private RecyclerView rvRoutines;
     private RoutineAdapter routineAdapter;
     private ExerciseAdapter exerciseAdapter;
     private MaterialButtonToggleGroup toggleGroup;
     private FloatingActionButton fabAdd;
+    private ProgressBar progressBar;
     private AppDatabase db;
     private final long currentUserId = 1L;
 
@@ -60,6 +72,8 @@ public class RoutinesFragment extends Fragment {
 
         db = AppDatabase.getInstance(requireContext());
 
+        progressBar = view.findViewById(R.id.progress_bar_exercises);
+
         // Configuración del botón flotante para crear nueva rutina
         fabAdd = view.findViewById(R.id.fab_add_routine);
         if (fabAdd != null) {
@@ -85,12 +99,78 @@ public class RoutinesFragment extends Fragment {
 
     private void switchToRoutinesView() {
         if (fabAdd != null) fabAdd.setVisibility(View.VISIBLE);
+        if (progressBar != null) progressBar.setVisibility(View.GONE);
         rvRoutines.setAdapter(routineAdapter);
         loadRoutinesFromDatabase();
     }
 
     private void switchToExercisesCatalogView() {
         if (fabAdd != null) fabAdd.setVisibility(View.GONE);
+        fetchRemoteExercisesCatalog();
+    }
+
+    /**
+     * Ejecuta una petición HTTP asíncrona non-blocking con Retrofit para obtener el catálogo remoto.
+     * El procesamiento I/O corre en hilos secundarios aislados para prevenir bloqueos (ANR),
+     * y el volcado de datos se sincroniza automáticamente en el UI Thread.
+     */
+    private void fetchRemoteExercisesCatalog() {
+        if (progressBar != null) progressBar.setVisibility(View.VISIBLE);
+
+        Log.d(TAG, "Disparando petición HTTP GET asíncrona a la API REST...");
+        RetrofitClient.getInstance().getApiService().getExercisesCatalog().enqueue(new Callback<ExerciseApiResponse>() {
+            @Override
+            public void onResponse(@NonNull Call<ExerciseApiResponse> call, @NonNull Response<ExerciseApiResponse> response) {
+                if (!isAdded()) return;
+
+                if (progressBar != null) {
+                    progressBar.setVisibility(View.GONE);
+                }
+
+                if (response.isSuccessful() && response.body() != null) {
+                    ExerciseApiResponse apiResponse = response.body();
+                    Log.d(TAG, "Respuesta HTTP " + response.code() + " OK recibida con éxito. " +
+                            "Carga útil (payload) parseada: " + apiResponse.getCount() + " ejercicios.");
+
+                    List<ExerciseDto> dtoList = apiResponse.getResults();
+                    List<Exercise> domainExercises = new ArrayList<>();
+                    if (dtoList != null) {
+                        for (ExerciseDto dto : dtoList) {
+                            domainExercises.add(dto.toExercise());
+                        }
+                    }
+
+                    // Volcado inmediato al adaptador en el hilo principal
+                    requireActivity().runOnUiThread(() -> {
+                        if (exerciseAdapter == null) {
+                            exerciseAdapter = new ExerciseAdapter(domainExercises);
+                            rvRoutines.setAdapter(exerciseAdapter);
+                        } else {
+                            exerciseAdapter.setExercises(domainExercises);
+                            rvRoutines.setAdapter(exerciseAdapter);
+                        }
+                    });
+                } else {
+                    Log.w(TAG, "Respuesta HTTP no exitosa. Código: " + response.code() + ". Activando fallback local.");
+                    loadLocalExercisesFallback();
+                }
+            }
+
+            @Override
+            public void onFailure(@NonNull Call<ExerciseApiResponse> call, @NonNull Throwable t) {
+                if (!isAdded()) return;
+
+                if (progressBar != null) {
+                    progressBar.setVisibility(View.GONE);
+                }
+
+                Log.e(TAG, "Excepción en petición asíncrona de red: " + t.getMessage() + ". Activando fallback local.", t);
+                loadLocalExercisesFallback();
+            }
+        });
+    }
+
+    private void loadLocalExercisesFallback() {
         AppDatabase.databaseWriteExecutor.execute(() -> {
             List<Exercise> exercises = db.exerciseDao().getAllExercises();
             if (exercises == null || exercises.isEmpty()) {
@@ -99,8 +179,13 @@ public class RoutinesFragment extends Fragment {
             List<Exercise> finalExercises = exercises;
             if (isAdded()) {
                 requireActivity().runOnUiThread(() -> {
-                    exerciseAdapter = new ExerciseAdapter(finalExercises);
-                    rvRoutines.setAdapter(exerciseAdapter);
+                    if (exerciseAdapter == null) {
+                        exerciseAdapter = new ExerciseAdapter(finalExercises);
+                        rvRoutines.setAdapter(exerciseAdapter);
+                    } else {
+                        exerciseAdapter.setExercises(finalExercises);
+                        rvRoutines.setAdapter(exerciseAdapter);
+                    }
                 });
             }
         });
