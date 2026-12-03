@@ -22,7 +22,7 @@
 
         <!-- Punto de entrada exclusivo de la app -->
         <activity
-            android:name=".activities.LoginActivity"
+            android:name=".view.activities.LoginActivity"
             android:exported="true"
             android:windowSoftInputMode="adjustResize">
             <intent-filter>
@@ -33,19 +33,19 @@
 
         <!-- Pantalla de registro de usuarios -->
         <activity
-            android:name=".activities.RegisterActivity"
+            android:name=".view.activities.RegisterActivity"
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
 
         <!-- Pantalla principal tras la autenticación -->
         <activity
-            android:name=".activities.DashboardActivity"
+            android:name=".view.activities.DashboardActivity"
             android:exported="false"
             android:windowSoftInputMode="adjustResize"/>
 
         <!-- Actividad de prueba (sin acceso externo directo) -->
         <activity
-            android:name=".activities.MainActivity"
+            android:name=".view.activities.MainActivity"
             android:exported="false" />
 
     </application>

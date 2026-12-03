@@ -1,4 +1,4 @@
-package com.titantrack.adapters;
+package com.titantrack.view.adapters;
 
 import android.view.LayoutInflater;
 import android.view.View;

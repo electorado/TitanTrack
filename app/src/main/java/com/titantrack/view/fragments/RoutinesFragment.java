@@ -1,4 +1,4 @@
-package com.titantrack.fragments;
+package com.titantrack.view.fragments;
 
 import android.os.Bundle;
 import android.text.TextUtils;
@@ -18,8 +18,8 @@ import com.google.android.material.button.MaterialButtonToggleGroup;
 import com.google.android.material.floatingactionbutton.FloatingActionButton;
 import com.google.android.material.textfield.TextInputEditText;
 import com.titantrack.R;
-import com.titantrack.adapters.ExerciseAdapter;
-import com.titantrack.adapters.RoutineAdapter;
+import com.titantrack.view.adapters.ExerciseAdapter;
+import com.titantrack.view.adapters.RoutineAdapter;
 import com.titantrack.database.AppDatabase;
 import com.titantrack.models.Exercise;
 import com.titantrack.models.Routine;

@@ -1,4 +1,4 @@
-package com.titantrack.fragments;
+package com.titantrack.view.fragments;
 
 import android.os.Bundle;
 import android.view.LayoutInflater;
@@ -12,7 +12,7 @@ import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.titantrack.R;
-import com.titantrack.adapters.HistoryAdapter;
+import com.titantrack.view.adapters.HistoryAdapter;
 import com.titantrack.database.AppDatabase;
 import com.titantrack.models.WorkoutSessionSummary;
 

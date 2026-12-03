@@ -1,4 +1,4 @@
-package com.titantrack.activities;
+package com.titantrack.view.activities;
 
 import android.os.Bundle;
 import androidx.appcompat.app.AppCompatActivity;
@@ -7,10 +7,10 @@ import androidx.fragment.app.FragmentManager;
 
 import com.google.android.material.bottomnavigation.BottomNavigationView;
 import com.titantrack.R;
-import com.titantrack.fragments.HistoryFragment;
-import com.titantrack.fragments.ProfileFragment;
-import com.titantrack.fragments.RoutinesFragment;
-import com.titantrack.fragments.WorkoutFragment;
+import com.titantrack.view.fragments.HistoryFragment;
+import com.titantrack.view.fragments.ProfileFragment;
+import com.titantrack.view.fragments.RoutinesFragment;
+import com.titantrack.view.fragments.WorkoutFragment;
 
 public class DashboardActivity extends AppCompatActivity {
 

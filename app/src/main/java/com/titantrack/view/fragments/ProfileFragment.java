@@ -1,4 +1,4 @@
-package com.titantrack.fragments;
+package com.titantrack.view.fragments;
 
 import android.Manifest;
 import android.content.Intent;
@@ -29,7 +29,7 @@ import com.google.android.material.floatingactionbutton.FloatingActionButton;
 import com.google.android.material.textfield.TextInputEditText;
 import com.google.android.material.textfield.TextInputLayout;
 import com.titantrack.R;
-import com.titantrack.activities.LoginActivity;
+import com.titantrack.view.activities.LoginActivity;
 import com.titantrack.utils.SessionManager;
 import com.titantrack.utils.Validators;
 

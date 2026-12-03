@@ -1,4 +1,4 @@
-package com.titantrack.activities;
+package com.titantrack.view.activities;
 
 import android.os.Bundle;
 import androidx.appcompat.app.AppCompatActivity;

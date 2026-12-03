@@ -1,4 +1,4 @@
-package com.titantrack.fragments;
+package com.titantrack.view.fragments;
 
 import android.os.Bundle;
 import android.os.CountDownTimer;
