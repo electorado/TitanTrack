@@ -74,7 +74,7 @@ public class RoutineRepository {
                 defaultUser.setId(routine.getUserId());
                 userDao.insertUser(defaultUser);
             }
-            routineDao.insert(routine);
+            routineDao.insertRoutine(routine);
             loadRoutines();
             if (onComplete != null) {
                 onComplete.run();

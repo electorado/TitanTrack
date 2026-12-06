@@ -2,7 +2,6 @@ package com.titantrack.view.fragments;
 
 import android.os.Bundle;
 import android.text.TextUtils;
-import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -12,6 +11,7 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.AlertDialog;
 import androidx.fragment.app.Fragment;
+import androidx.lifecycle.ViewModelProvider;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 import com.google.android.material.button.MaterialButtonToggleGroup;
@@ -20,22 +20,14 @@ import com.google.android.material.textfield.TextInputEditText;
 import com.titantrack.R;
 import com.titantrack.view.adapters.ExerciseAdapter;
 import com.titantrack.view.adapters.RoutineAdapter;
-import com.titantrack.database.AppDatabase;
-import com.titantrack.models.Exercise;
-import com.titantrack.models.Routine;
-import com.titantrack.models.User;
-import com.titantrack.network.RetrofitClient;
-import com.titantrack.network.models.ExerciseApiResponse;
-import com.titantrack.network.models.ExerciseDto;
-import java.util.ArrayList;
-import java.util.List;
-import retrofit2.Call;
-import retrofit2.Callback;
-import retrofit2.Response;
+import com.titantrack.viewmodel.RoutinesViewModel;
 
+/**
+ * Capa de Presentación (Vista) refactorizada bajo el patrón MVVM.
+ * Desacoplada de accesos a base de datos o llamadas de red; delega exclusivamente
+ * en RoutinesViewModel y reacciona a los flujos de datos reactivos mediante Observers de LiveData.
+ */
 public class RoutinesFragment extends Fragment {
-
-    private static final String TAG = "TitanTrackNetwork";
 
     private RecyclerView rvRoutines;
     private RoutineAdapter routineAdapter;
@@ -43,8 +35,9 @@ public class RoutinesFragment extends Fragment {
     private MaterialButtonToggleGroup toggleGroup;
     private FloatingActionButton fabAdd;
     private ProgressBar progressBar;
-    private AppDatabase db;
-    private final long currentUserId = 1L;
+
+    // ViewModel desacoplado
+    private RoutinesViewModel routinesViewModel;
 
     public RoutinesFragment() {
         // Constructor público vacío requerido por el framework
@@ -62,15 +55,16 @@ public class RoutinesFragment extends Fragment {
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
 
-        // Referencia al RecyclerView del layout (usando el ID existente rv_exercises)
+        // Inicialización del ViewModel
+        routinesViewModel = new ViewModelProvider(this).get(RoutinesViewModel.class);
+
+        // Referencia al RecyclerView del layout
         rvRoutines = view.findViewById(R.id.rv_exercises);
         rvRoutines.setHasFixedSize(true);
         rvRoutines.setLayoutManager(new LinearLayoutManager(requireContext()));
 
         routineAdapter = new RoutineAdapter();
         rvRoutines.setAdapter(routineAdapter);
-
-        db = AppDatabase.getInstance(requireContext());
 
         progressBar = view.findViewById(R.id.progress_bar_exercises);
 
@@ -80,7 +74,7 @@ public class RoutinesFragment extends Fragment {
             fabAdd.setOnClickListener(v -> showCreateRoutineDialog());
         }
 
-        // Selector dinámico de vista: Mis Rutinas (SQLite) vs Catálogo de Ejercicios (Glide)
+        // Selector dinámico de vista: Mis Rutinas vs Catálogo de Ejercicios
         toggleGroup = view.findViewById(R.id.toggle_group_routines);
         if (toggleGroup != null) {
             toggleGroup.addOnButtonCheckedListener((group, checkedId, isChecked) -> {
@@ -93,111 +87,63 @@ public class RoutinesFragment extends Fragment {
             });
         }
 
-        // Lectura asíncrona inicial de Room
-        loadRoutinesFromDatabase();
+        // Suscripción de Observadores (Patrón Observer con LiveData)
+        setupObservers();
+
+        // Carga inicial reactiva
+        routinesViewModel.loadRoutines();
+    }
+
+    /**
+     * Configuración del Patrón Observador: La vista se suscribe a los LiveData expuestos
+     * por el ViewModel para reaccionar inmediatamente ante cambios en el modelo de datos.
+     */
+    private void setupObservers() {
+        // Observador de Rutinas
+        routinesViewModel.getRoutines().observe(getViewLifecycleOwner(), routines -> {
+            if (routines != null) {
+                routineAdapter.setRoutines(routines);
+            }
+        });
+
+        // Observador del Catálogo Global de Ejercicios (Remoto / Fallback)
+        routinesViewModel.getExercises().observe(getViewLifecycleOwner(), exercises -> {
+            if (exercises != null) {
+                if (exerciseAdapter == null) {
+                    exerciseAdapter = new ExerciseAdapter(exercises);
+                    rvRoutines.setAdapter(exerciseAdapter);
+                } else {
+                    exerciseAdapter.setExercises(exercises);
+                    rvRoutines.setAdapter(exerciseAdapter);
+                }
+            }
+        });
+
+        // Observador del estado de carga (ProgressBar reactiva)
+        routinesViewModel.getIsLoading().observe(getViewLifecycleOwner(), isLoading -> {
+            if (progressBar != null) {
+                progressBar.setVisibility(Boolean.TRUE.equals(isLoading) ? View.VISIBLE : View.GONE);
+            }
+        });
+
+        // Observador de mensajes informativos al usuario
+        routinesViewModel.getToastMessage().observe(getViewLifecycleOwner(), message -> {
+            if (message != null && !message.isEmpty() && isAdded()) {
+                Toast.makeText(requireContext(), message, Toast.LENGTH_SHORT).show();
+            }
+        });
     }
 
     private void switchToRoutinesView() {
         if (fabAdd != null) fabAdd.setVisibility(View.VISIBLE);
         if (progressBar != null) progressBar.setVisibility(View.GONE);
         rvRoutines.setAdapter(routineAdapter);
-        loadRoutinesFromDatabase();
+        routinesViewModel.loadRoutines();
     }
 
     private void switchToExercisesCatalogView() {
         if (fabAdd != null) fabAdd.setVisibility(View.GONE);
-        fetchRemoteExercisesCatalog();
-    }
-
-    /**
-     * Ejecuta una petición HTTP asíncrona non-blocking con Retrofit para obtener el catálogo remoto.
-     * El procesamiento I/O corre en hilos secundarios aislados para prevenir bloqueos (ANR),
-     * y el volcado de datos se sincroniza automáticamente en el UI Thread.
-     */
-    private void fetchRemoteExercisesCatalog() {
-        if (progressBar != null) progressBar.setVisibility(View.VISIBLE);
-
-        Log.d(TAG, "Disparando petición HTTP GET asíncrona a la API REST...");
-        RetrofitClient.getInstance().getApiService().getExercisesCatalog().enqueue(new Callback<ExerciseApiResponse>() {
-            @Override
-            public void onResponse(@NonNull Call<ExerciseApiResponse> call, @NonNull Response<ExerciseApiResponse> response) {
-                if (!isAdded()) return;
-
-                if (progressBar != null) {
-                    progressBar.setVisibility(View.GONE);
-                }
-
-                if (response.isSuccessful() && response.body() != null) {
-                    ExerciseApiResponse apiResponse = response.body();
-                    Log.d(TAG, "Respuesta HTTP " + response.code() + " OK recibida con éxito. " +
-                            "Carga útil (payload) parseada: " + apiResponse.getCount() + " ejercicios.");
-
-                    List<ExerciseDto> dtoList = apiResponse.getResults();
-                    List<Exercise> domainExercises = new ArrayList<>();
-                    if (dtoList != null) {
-                        for (ExerciseDto dto : dtoList) {
-                            domainExercises.add(dto.toExercise());
-                        }
-                    }
-
-                    // Volcado inmediato al adaptador en el hilo principal
-                    requireActivity().runOnUiThread(() -> {
-                        if (exerciseAdapter == null) {
-                            exerciseAdapter = new ExerciseAdapter(domainExercises);
-                            rvRoutines.setAdapter(exerciseAdapter);
-                        } else {
-                            exerciseAdapter.setExercises(domainExercises);
-                            rvRoutines.setAdapter(exerciseAdapter);
-                        }
-                    });
-                } else {
-                    Log.w(TAG, "Respuesta HTTP no exitosa. Código: " + response.code() + ". Activando fallback local.");
-                    loadLocalExercisesFallback();
-                }
-            }
-
-            @Override
-            public void onFailure(@NonNull Call<ExerciseApiResponse> call, @NonNull Throwable t) {
-                if (!isAdded()) return;
-
-                if (progressBar != null) {
-                    progressBar.setVisibility(View.GONE);
-                }
-
-                Log.e(TAG, "Excepción en petición asíncrona de red: " + t.getMessage() + ". Activando fallback local.", t);
-                loadLocalExercisesFallback();
-            }
-        });
-    }
-
-    private void loadLocalExercisesFallback() {
-        AppDatabase.databaseWriteExecutor.execute(() -> {
-            List<Exercise> exercises = db.exerciseDao().getAllExercises();
-            if (exercises == null || exercises.isEmpty()) {
-                exercises = com.titantrack.models.MockDataProvider.getExcercisesCatalog();
-            }
-            List<Exercise> finalExercises = exercises;
-            if (isAdded()) {
-                requireActivity().runOnUiThread(() -> {
-                    if (exerciseAdapter == null) {
-                        exerciseAdapter = new ExerciseAdapter(finalExercises);
-                        rvRoutines.setAdapter(exerciseAdapter);
-                    } else {
-                        exerciseAdapter.setExercises(finalExercises);
-                        rvRoutines.setAdapter(exerciseAdapter);
-                    }
-                });
-            }
-        });
-    }
-
-    private void loadRoutinesFromDatabase() {
-        AppDatabase.databaseWriteExecutor.execute(() -> {
-            List<Routine> routines = db.routineDao().getAllRoutines();
-            if (isAdded()) {
-                requireActivity().runOnUiThread(() -> routineAdapter.setRoutines(routines));
-            }
-        });
+        routinesViewModel.loadExercisesCatalog();
     }
 
     private void showCreateRoutineDialog() {
@@ -214,47 +160,10 @@ public class RoutinesFragment extends Fragment {
                     String desc = etDesc.getText() != null ? etDesc.getText().toString().trim() : "";
                     String diff = etDiff.getText() != null ? etDiff.getText().toString().trim() : "";
 
-                    if (TextUtils.isEmpty(name)) {
-                        Toast.makeText(requireContext(), "El nombre es obligatorio", Toast.LENGTH_SHORT).show();
-                        return;
-                    }
-
-                    Routine newRoutine = new Routine(currentUserId, name, desc, diff);
-
-                    // Transacción asíncrona de guardado en SQLite
-                    AppDatabase.databaseWriteExecutor.execute(() -> {
-                        // Comprobación de seguridad: garantizar que el usuario exista
-                        if (db.userDao().getUserById(currentUserId) == null) {
-                            User defaultUser = new User(
-                                    "Pablo Moncayo Vega",
-                                    "pamoncayo@gmail.com",
-                                    "password123",
-                                    "metric",
-                                    System.currentTimeMillis()
-                            );
-                            defaultUser.setId(currentUserId);
-                            db.userDao().insertUser(defaultUser);
-                        }
-
-                        // Inserción de la rutina
-                        long insertedId = db.routineDao().insertRoutine(newRoutine);
-                        newRoutine.setId(insertedId);
-
-                        // Actualización de la interfaz en el hilo principal
-                        if (isAdded()) {
-                            requireActivity().runOnUiThread(() -> {
-                                routineAdapter.addRoutine(newRoutine);
-                                rvRoutines.scrollToPosition(0);
-                                Toast.makeText(
-                                        requireContext(),
-                                        R.string.msg_routine_saved_success,
-                                        Toast.LENGTH_SHORT
-                                ).show();
-                            });
-                        }
-                    });
+                    // Delegación limpia en el ViewModel
+                    routinesViewModel.addRoutine(name, desc, diff);
                 })
-                .setNegativeButton("Cancelar", null)
+                .setNegativeButton("Cancelar", (dialog, which) -> dialog.dismiss())
                 .show();
     }
 }

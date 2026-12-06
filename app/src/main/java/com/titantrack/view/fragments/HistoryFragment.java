@@ -4,26 +4,25 @@ import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
-
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
+import androidx.lifecycle.ViewModelProvider;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
-
 import com.titantrack.R;
 import com.titantrack.view.adapters.HistoryAdapter;
-import com.titantrack.database.AppDatabase;
-import com.titantrack.models.WorkoutSessionSummary;
+import com.titantrack.viewmodel.HistoryViewModel;
 
-import java.util.List;
-
+/**
+ * Vista de Historial refactorizada a MVVM.
+ * Se suscribe a los resúmenes reactivos de entrenamiento emitidos por HistoryViewModel.
+ */
 public class HistoryFragment extends Fragment {
 
     private RecyclerView rvHistory;
     private HistoryAdapter adapter;
-    private AppDatabase db;
-    private final long currentUserId = 1L; // ID por defecto
+    private HistoryViewModel historyViewModel;
 
     public HistoryFragment() {
         // Constructor público vacío requerido
@@ -41,28 +40,32 @@ public class HistoryFragment extends Fragment {
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
 
-        db = AppDatabase.getInstance(requireContext());
+        // Inicialización de la vista
         rvHistory = view.findViewById(R.id.rvHistory);
         rvHistory.setLayoutManager(new LinearLayoutManager(requireContext()));
 
         adapter = new HistoryAdapter();
         rvHistory.setAdapter(adapter);
 
-        loadHistoryData();
+        // Inicialización del ViewModel
+        historyViewModel = new ViewModelProvider(this).get(HistoryViewModel.class);
+
+        // Suscripción reactiva mediante el patrón Observer
+        historyViewModel.getWorkoutSummaries().observe(getViewLifecycleOwner(), summaries -> {
+            if (summaries != null && adapter != null) {
+                adapter.updateData(summaries);
+            }
+        });
+
+        // Carga inicial
+        historyViewModel.loadHistory();
     }
 
     @Override
     public void onResume() {
         super.onResume();
-        loadHistoryData();
-    }
-
-    private void loadHistoryData() {
-        AppDatabase.databaseWriteExecutor.execute(() -> {
-            List<WorkoutSessionSummary> summaries = db.workoutLogDao().getWorkoutSummariesByUser(currentUserId);
-            if (isAdded() && getActivity() != null) {
-                getActivity().runOnUiThread(() -> adapter.updateData(summaries));
-            }
-        });
+        if (historyViewModel != null) {
+            historyViewModel.loadHistory();
+        }
     }
 }
