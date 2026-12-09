@@ -55,4 +55,7 @@ dependencies {
     // Android Architecture Components (MVVM, ViewModel & LiveData)
     implementation libs.lifecycle.viewmodel
     implementation libs.lifecycle.livedata
+
+    // AndroidX Security Crypto (EncryptedSharedPreferences & Keystore)
+    implementation libs.security.crypto
 }

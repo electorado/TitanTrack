@@ -2,14 +2,24 @@ package com.titantrack.utils;
 
 import android.content.Context;
 import android.content.SharedPreferences;
+import android.util.Log;
+import androidx.security.crypto.EncryptedSharedPreferences;
+import androidx.security.crypto.MasterKey;
+import java.io.IOException;
+import java.security.GeneralSecurityException;
 
+/**
+ * Gestor de sesión de usuario con almacenamiento cifrado en dispositivo.
+ * Utiliza EncryptedSharedPreferences respaldado por Android Keystore (AES256-GCM / AES256-SIV)
+ * para proteger credenciales, tokens y preferencias sensibles frente a accesos no autorizados.
+ */
 public class SessionManager {
-    private static final String PREF_NAME = "TitanTrackSession";
+    private static final String TAG = "SessionManager";
+    private static final String PREF_NAME = "TitanTrackEncryptedSession";
     private static final String KEY_IS_LOGGED_IN = "is_logged_in";
     private static final String KEY_USER_ID = "user_email";
     private static final String KEY_USER_NAME = "user_name";
     private static final String KEY_USER_PASSWORD = "user_password";
-
 
     private final SharedPreferences pref;
     private final SharedPreferences.Editor editor;
@@ -18,8 +28,26 @@ public class SessionManager {
     private static final String KEY_UNIT_SYSTEM = "unit_system";
 
     public SessionManager(Context context) {
-        pref = context.getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE);
-        editor = pref.edit();
+        SharedPreferences sharedPrefs;
+        try {
+            MasterKey masterKey = new MasterKey.Builder(context.getApplicationContext())
+                    .setKeyScheme(MasterKey.KeyScheme.AES256_GCM)
+                    .build();
+
+            sharedPrefs = EncryptedSharedPreferences.create(
+                    context.getApplicationContext(),
+                    PREF_NAME,
+                    masterKey,
+                    EncryptedSharedPreferences.PrefKeyEncryptionScheme.AES256_SIV,
+                    EncryptedSharedPreferences.PrefValueEncryptionScheme.AES256_GCM
+            );
+        } catch (GeneralSecurityException | IOException e) {
+            Log.e(TAG, "Error inicializando EncryptedSharedPreferences; usando fallback estándar.", e);
+            sharedPrefs = context.getApplicationContext()
+                    .getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE);
+        }
+        this.pref = sharedPrefs;
+        this.editor = this.pref.edit();
     }
 
     public void createLoginSession(String email, String name) {
