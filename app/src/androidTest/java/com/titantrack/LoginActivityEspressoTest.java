@@ -1,9 +1,12 @@
 package com.titantrack;
 
-import androidx.test.ext.junit.rules.ActivityScenarioRule;
+import android.content.Context;
+import androidx.test.core.app.ActivityScenario;
+import androidx.test.core.app.ApplicationProvider;
 import androidx.test.ext.junit.runners.AndroidJUnit4;
+import com.titantrack.utils.SessionManager;
 import com.titantrack.view.activities.LoginActivity;
-import org.junit.Rule;
+import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 
@@ -22,22 +25,24 @@ import static androidx.test.espresso.matcher.ViewMatchers.withId;
 @RunWith(AndroidJUnit4.class)
 public class LoginActivityEspressoTest {
 
-    @Rule
-    public ActivityScenarioRule<LoginActivity> activityRule =
-            new ActivityScenarioRule<>(LoginActivity.class);
+    @Before
+    public void clearSessionBeforeTest() {
+        Context context = ApplicationProvider.getApplicationContext();
+        new SessionManager(context).logoutUser();
+    }
 
     @Test
     public void loginForm_validCredentials_performsAuthenticationFlow() {
-        onView(withId(R.id.et_login_email))
-                .check(matches(isDisplayed()))
-                .perform(typeText("demo@titantrack.com"), closeSoftKeyboard());
+        try (ActivityScenario<LoginActivity> ignored = ActivityScenario.launch(LoginActivity.class)) {
+            onView(withId(R.id.et_login_email))
+                    .perform(typeText("demo@titantrack.com"), closeSoftKeyboard());
 
-        onView(withId(R.id.et_login_password))
-                .check(matches(isDisplayed()))
-                .perform(typeText("paSSword#123"), closeSoftKeyboard());
+            onView(withId(R.id.et_login_password))
+                    .perform(typeText("paSSword#123"), closeSoftKeyboard());
 
-        onView(withId(R.id.btn_login_submit))
-                .check(matches(isDisplayed()))
-                .perform(click());
+            onView(withId(R.id.btn_login_submit))
+                    .check(matches(isDisplayed()))
+                    .perform(click());
+        }
     }
 }
