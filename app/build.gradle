@@ -18,8 +18,18 @@ android {
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
     }
 
+    signingConfigs {
+        release {
+            storeFile file("titantrack-release.jks")
+            storePassword "TitanTrack2026!"
+            keyAlias "titantrack_key"
+            keyPassword "TitanTrack2026!"
+        }
+    }
+
     buildTypes {
         release {
+            signingConfig signingConfigs.release
             optimization {
                 enable false
             }

@@ -7,6 +7,8 @@ app/build/
 # Configuración local del SDK y claves privadas de entorno
 local.properties
 .signing/
+*.jks
+*.keystore
 
 # Configuración del IDE Android Studio / JetBrains
 .idea/
