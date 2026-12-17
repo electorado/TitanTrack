@@ -3,13 +3,13 @@ plugins {
 }
 
 android {
-    namespace 'com.titantrack'
+    namespace 'com.ungatrack'
     compileSdk {
         version = release(37)
     }
 
     defaultConfig {
-        applicationId "com.titantrack"
+        applicationId "com.ungatrack"
         minSdk 26
         targetSdk 37
         versionCode 1
@@ -20,10 +20,10 @@ android {
 
     signingConfigs {
         release {
-            storeFile file("titantrack-release.jks")
-            storePassword "TitanTrack2026!"
-            keyAlias "titantrack_key"
-            keyPassword "TitanTrack2026!"
+            storeFile file("ungatrack-release.jks")
+            storePassword "UngaTrack2026!"
+            keyAlias "ungatrack_key"
+            keyPassword "UngaTrack2026!"
         }
     }
 

@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- Identidad Corporativa -->
-    <string name="app_name">TitanTrack</string>
+    <string name="app_name">UngaTrack</string>
 
     <!-- Pantalla de Login -->
     <string name="title_login">Iniciar Sesión</string>
