@@ -79,6 +79,7 @@ public class ExerciseAdapter extends RecyclerView.Adapter<ExerciseAdapter.Exerci
 
             Glide.with(itemView.getContext())
                     .load(imageSource)
+                    .override(20, 20)
                     .placeholder(R.drawable.ic_image_placeholder)
                     .error(R.drawable.ic_broken_image)
                     .centerCrop()

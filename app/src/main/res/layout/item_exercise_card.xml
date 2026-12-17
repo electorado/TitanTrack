@@ -23,7 +23,6 @@
             android:layout_height="48dp"
             android:contentDescription="@null"
             android:src="@drawable/ic_nav_workout"
-            app:tint="@color/neon_pink"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toTopOf="parent" />

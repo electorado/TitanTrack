@@ -29,7 +29,7 @@ public class MockExerciseInterceptor implements Interceptor {
             "      \"description\": \"Ejercicio básico multiarticular de empuje horizontal para hipertrofia y fuerza.\",\n" +
             "      \"suggested_sets\": 4,\n" +
             "      \"suggested_reps\": 10,\n" +
-            "      \"image_url\": \"https://images.unsplash.com/photo-1517838277536-f5f99be501cd?w=400\"\n" +
+            "      \"image_url\": \"https://cdn.jsdelivr.net/gh/twitter/twemoji@14.0.2/assets/72x72/1f3cb.png\"\n" +
             "    },\n" +
             "    {\n" +
             "      \"id\": 102,\n" +
@@ -38,7 +38,7 @@ public class MockExerciseInterceptor implements Interceptor {
             "      \"description\": \"Movimiento rey de tren inferior con activación de extensores de rodilla y cadera.\",\n" +
             "      \"suggested_sets\": 4,\n" +
             "      \"suggested_reps\": 8,\n" +
-            "      \"image_url\": \"https://images.unsplash.com/photo-1574680096145-d05b474e2155?w=400\"\n" +
+            "      \"image_url\": \"https://cdn.jsdelivr.net/gh/twitter/twemoji@14.0.2/assets/72x72/1f9b5.png\"\n" +
             "    },\n" +
             "    {\n" +
             "      \"id\": 103,\n" +
@@ -47,7 +47,7 @@ public class MockExerciseInterceptor implements Interceptor {
             "      \"description\": \"Tracción pesada desde el suelo para densidad en erectores espinales e isquios.\",\n" +
             "      \"suggested_sets\": 3,\n" +
             "      \"suggested_reps\": 6,\n" +
-            "      \"image_url\": \"https://images.unsplash.com/photo-1534438327276-14e5300c3a48?w=400\"\n" +
+            "      \"image_url\": \"https://cdn.jsdelivr.net/gh/twitter/twemoji@14.0.2/assets/72x72/1f3cb.png\"\n" +
             "    },\n" +
             "    {\n" +
             "      \"id\": 104,\n" +
@@ -56,7 +56,7 @@ public class MockExerciseInterceptor implements Interceptor {
             "      \"description\": \"Empuje vertical de pie con estabilización del core y potencia en hombros.\",\n" +
             "      \"suggested_sets\": 4,\n" +
             "      \"suggested_reps\": 10,\n" +
-            "      \"image_url\": \"https://images.unsplash.com/photo-1581009146145-b5ef050c2e1e?w=400\"\n" +
+            "      \"image_url\": \"https://cdn.jsdelivr.net/gh/twitter/twemoji@14.0.2/assets/72x72/1f4aa.png\"\n" +
             "    },\n" +
             "    {\n" +
             "      \"id\": 105,\n" +
@@ -65,7 +65,7 @@ public class MockExerciseInterceptor implements Interceptor {
             "      \"description\": \"Tracción vertical para desarrollo de amplitud dorsal y fuerza relativa.\",\n" +
             "      \"suggested_sets\": 4,\n" +
             "      \"suggested_reps\": 8,\n" +
-            "      \"image_url\": \"https://images.unsplash.com/photo-1598971639058-fab3c3109a00?w=400\"\n" +
+            "      \"image_url\": \"https://cdn.jsdelivr.net/gh/twitter/twemoji@14.0.2/assets/72x72/1f98d.png\"\n" +
             "    },\n" +
             "    {\n" +
             "      \"id\": 106,\n" +
@@ -74,7 +74,7 @@ public class MockExerciseInterceptor implements Interceptor {
             "      \"description\": \"Tirón horizontal desde el suelo con torso estrictamente paralelo a la tarima.\",\n" +
             "      \"suggested_sets\": 4,\n" +
             "      \"suggested_reps\": 10,\n" +
-            "      \"image_url\": \"https://images.unsplash.com/photo-1583454110551-21f2fa2afe61?w=400\"\n" +
+            "      \"image_url\": \"https://cdn.jsdelivr.net/gh/twitter/twemoji@14.0.2/assets/72x72/1f98d.png\"\n" +
             "    },\n" +
             "    {\n" +
             "      \"id\": 107,\n" +
@@ -83,7 +83,7 @@ public class MockExerciseInterceptor implements Interceptor {
             "      \"description\": \"Flexión y extensión de codos sobre barras paralelas para empuje gimnástico.\",\n" +
             "      \"suggested_sets\": 3,\n" +
             "      \"suggested_reps\": 12,\n" +
-            "      \"image_url\": \"https://images.unsplash.com/photo-1571019614242-c5c5dee9f50b?w=400\"\n" +
+            "      \"image_url\": \"https://cdn.jsdelivr.net/gh/twitter/twemoji@14.0.2/assets/72x72/1f525.png\"\n" +
             "    },\n" +
             "    {\n" +
             "      \"id\": 108,\n" +
@@ -92,7 +92,7 @@ public class MockExerciseInterceptor implements Interceptor {
             "      \"description\": \"Aislamiento estricto de flexores de codo eliminando el balanceo del torso.\",\n" +
             "      \"suggested_sets\": 3,\n" +
             "      \"suggested_reps\": 12,\n" +
-            "      \"image_url\": \"https://images.unsplash.com/photo-1584466977773-e625c37cdd50?w=400\"\n" +
+            "      \"image_url\": \"https://cdn.jsdelivr.net/gh/twitter/twemoji@14.0.2/assets/72x72/1f4aa.png\"\n" +
             "    }\n" +
             "  ]\n" +
             "}";
